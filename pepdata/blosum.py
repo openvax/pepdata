@@ -10,6 +10,8 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+"""BLOSUM30, BLOSUM50, and BLOSUM62 amino acid substitution tables and matrices."""
+
 import warnings
 from os.path import join
 

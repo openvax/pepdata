@@ -26,6 +26,19 @@ CRASP_PROPERTIES_PATH = join(MATRIX_DIR, "amino_acid_properties.txt")
 
 
 def aa_dict_to_positional_list(aa_property_dict):
+    """
+    Order a 20-residue property dictionary into a list matching `canonical_amino_acids`.
+
+    Parameters
+    ----------
+    aa_property_dict : dict of str to float
+        Property values keyed by the 20 canonical one-letter residue codes.
+
+    Returns
+    -------
+    list of float
+        Length-20 list indexed by `pepdata.amino_acid_alphabet.letter_to_index`.
+    """
     value_list = [None] * 20
     for letter, value in aa_property_dict.items():
         idx = letter_to_index(letter)
@@ -162,37 +175,16 @@ refractivity = crasp_properties["22. Refractivity (Jones 1975)"]
 # Biemann, Meth.Enzimol. (1990) v.193, p.888
 mass = crasp_properties["33. Average isotopic mass (Biemann, 1990)"]
 
-###
 # Values copied from:
 # "Solvent accessibility of AA in known protein structures"
 # http://prowl.rockefeller.edu/aainfo/access.htm
-###
-"""
-Solvent accessibility of AA in known protein structures
-
-Figure 1.
-
-S   0.70    0.20    0.10
-T   0.71    0.16    0.13
-A   0.48    0.35    0.17
-G   0.51    0.36    0.13
-P   0.78    0.13    0.09
-C   0.32    0.54    0.14
-D   0.81    0.09    0.10
-E   0.93    0.04    0.03
-Q   0.81    0.10    0.09
-N   0.82    0.10    0.08
-L   0.41    0.49    0.10
-I   0.39    0.47    0.14
-V   0.40    0.50    0.10
-M   0.44    0.20    0.36
-F   0.42    0.42    0.16
-Y   0.67    0.20    0.13
-W   0.49    0.44    0.07
-K   0.93    0.02    0.05
-R   0.84    0.05    0.11
-H   0.66    0.19    0.15
-"""
+#
+# Figure 1 (exposed / buried / intermediate fractions):
+# S 0.70 0.20 0.10 | T 0.71 0.16 0.13 | A 0.48 0.35 0.17 | G 0.51 0.36 0.13
+# P 0.78 0.13 0.09 | C 0.32 0.54 0.14 | D 0.81 0.09 0.10 | E 0.93 0.04 0.03
+# Q 0.81 0.10 0.09 | N 0.82 0.10 0.08 | L 0.41 0.49 0.10 | I 0.39 0.47 0.14
+# V 0.40 0.50 0.10 | M 0.44 0.20 0.36 | F 0.42 0.42 0.16 | Y 0.67 0.20 0.13
+# W 0.49 0.44 0.07 | K 0.93 0.02 0.05 | R 0.84 0.05 0.11 | H 0.66 0.19 0.15
 
 solvent_exposed_area = dict(
     S=0.70,

@@ -10,8 +10,27 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+"""Representation of amino acid residues and ambiguous residue tokens."""
 
-class AminoAcid(object):
+
+class AminoAcid:
+    """
+    Metadata for an amino acid residue or wildcard residue symbol.
+
+    Parameters
+    ----------
+    full_name : str
+        Full English name of the residue (e.g. ``"Alanine"``).
+    short_name : str
+        Three-letter abbreviation (e.g. ``"Ala"``).
+    letter : str
+        One-letter code (e.g. ``"A"``).
+    contains : iterable of str, optional
+        One-letter codes represented by this symbol. Defaults to ``[letter]``;
+        wildcard tokens such as ``"X"`` or ``"B"`` list the canonical residues
+        they stand for.
+    """
+
     def __init__(
             self, full_name, short_name, letter, contains=None):
         self.letter = letter

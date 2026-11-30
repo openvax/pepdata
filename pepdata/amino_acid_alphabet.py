@@ -11,9 +11,7 @@
 # limitations under the License.
 
 
-"""
-Quantify amino acids by their physical/chemical properties
-"""
+"""Canonical, rare, modified, and wildcard amino acid alphabets and index helpers."""
 
 import numpy as np
 
@@ -122,33 +120,58 @@ amino_acid_pair_positions = {
 }
 
 def index_to_full_name(idx):
+    """Return the full English amino acid name at ``idx`` in the extended alphabet."""
     return extended_amino_acids[idx].full_name
 
+
 def index_to_short_name(idx):
+    """Return the three-letter amino acid code at ``idx`` in the extended alphabet."""
     return extended_amino_acids[idx].short_name
+
 
 def index_to_letter(idx):
     """Return the one-letter code at an index in the extended alphabet."""
     return extended_amino_acids[idx].letter
 
+
 def letter_to_index(x):
-    """
-    Convert from an amino acid's letter code to its position index
-    """
-    assert x in amino_acid_letter_indices, "Unknown amino acid: %s" % x
+    """Convert an amino acid one-letter code to its index; unknown letters raise KeyError."""
+    if x not in amino_acid_letter_indices:
+        raise KeyError(f"Unknown amino acid: {x}")
     return amino_acid_letter_indices[x]
 
+
 def peptide_to_indices(xs):
+    """Convert a sequence of one-letter amino acid codes to extended-alphabet indices."""
     return [amino_acid_letter_indices[x] for x in xs]
 
+
 def letter_to_short_name(x):
+    """Convert a one-letter amino acid code to its three-letter abbreviation."""
     return index_to_short_name(letter_to_index(x))
+
 
 def peptide_to_short_amino_acid_names(xs):
     """Return three-letter names in sequence order; unknown letters raise KeyError."""
     return [letter_to_short_name(x) for x in xs]
 
+
 def dict_to_amino_acid_matrix(d, alphabet=canonical_amino_acids):
+    """
+    Convert a nested ``d[row_letter][col_letter]`` table into a float32 matrix.
+
+    Parameters
+    ----------
+    d : dict of str to dict of str to float
+        Nested pairwise score table keyed by one-letter residue codes.
+    alphabet : sequence of AminoAcid, default canonical_amino_acids
+        Ordered amino acids defining both row and column order of the output.
+
+    Returns
+    -------
+    numpy.ndarray
+        Square ``float32`` array of shape ``(len(alphabet), len(alphabet))``.
+    """
     n_aa = len(alphabet)
     result_matrix = np.zeros((n_aa, n_aa), dtype="float32")
     for i, aa_row in enumerate(alphabet):

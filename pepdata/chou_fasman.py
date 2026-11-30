@@ -10,6 +10,8 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+"""Chou-Fasman secondary structure propensity scores for the 20 canonical amino acids."""
+
 from .amino_acid_alphabet import amino_acid_name_indices, index_to_letter
 
 # Chou-Fasman of structural properties from
@@ -39,6 +41,21 @@ Valine         106    170       50      0.062   0.048   0.028   0.053
 
 
 def parse_chou_fasman(table):
+    """
+    Parse a whitespace-delimited Chou-Fasman propensity table.
+
+    Parameters
+    ----------
+    table : str
+        Table text with one residue per line starting with its full amino acid
+        name followed by integer alpha-helix, beta-sheet, and turn propensities.
+
+    Returns
+    -------
+    tuple of (dict, dict, dict)
+        ``(alpha_helix_score, beta_sheet_score, turn_score)`` dictionaries keyed
+        by one-letter canonical amino acid codes.
+    """
     alpha_helix_score_dict = {}
     beta_sheet_score_dict = {}
     turn_score_dict = {}

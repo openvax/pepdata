@@ -5,9 +5,15 @@ matrices, peptide features, then the IEDB assay loaders.
 
 ## Residue properties and alphabets
 
+::: pepdata.AminoAcid
+
 ::: pepdata.amino_acid_properties
 
 ::: pepdata.amino_acid_alphabet
+
+::: pepdata.reduced_alphabet
+
+::: pepdata.chou_fasman
 
 ## Pairwise tables
 
@@ -26,6 +32,10 @@ matrices, peptide features, then the IEDB assay loaders.
 ## Assay tables
 
 ::: pepdata.iedb.common
+
+::: pepdata.iedb.columns
+
+::: pepdata.iedb.alleles
 
 ::: pepdata.iedb.mhc
 
