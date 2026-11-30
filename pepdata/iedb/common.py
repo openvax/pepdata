@@ -10,8 +10,11 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+"""Shared cache, CSV reading, and filtering helpers for IEDB assay exports."""
+
 from __future__ import annotations
 
+from collections.abc import Callable
 import logging
 import os
 from pathlib import Path
@@ -26,6 +29,8 @@ from .columns import (
     get_mhc_allele,
     get_mhc_class,
 )
+
+logger = logging.getLogger(__name__)
 
 cache = datacache.Cache("pepdata")
 
@@ -136,6 +141,95 @@ def read_assay_csv(
     return df
 
 
+def _require_column(
+        df: pd.DataFrame,
+        getter: Callable[[pd.DataFrame], pd.Series | None],
+        description: str) -> pd.Series:
+    """Resolve a required IEDB column or raise ``ValueError`` with available columns."""
+    series = getter(df)
+    if series is None:
+        raise ValueError(
+            f"Could not find {description} column in IEDB assay data. "
+            f"Available columns: {list(df.columns)}"
+        )
+    return series
+
+
+def _validate_peptide_length(peptide_length: int | None) -> None:
+    if peptide_length is None:
+        return
+    if (
+        isinstance(peptide_length, bool)
+        or not isinstance(peptide_length, int)
+        or peptide_length <= 0
+    ):
+        raise ValueError(
+            f"peptide_length must be a positive integer, got {peptide_length!r}"
+        )
+
+
+def _epitope_validity_mask(
+        epitopes: pd.Series,
+        normalized_epitopes: pd.Series,
+        only_standard_amino_acids: bool) -> pd.Series:
+    null_epitope_seq = epitopes.isnull()
+    n_null = int(null_epitope_seq.sum())
+    if n_null > 0:
+        logger.info("Dropping %d null sequences", n_null)
+
+    mask = (~null_epitope_seq).astype(bool)
+    if only_standard_amino_acids:
+        bad_epitope_seq = (
+            normalized_epitopes.str.contains(bad_amino_acids, na=False).astype(bool)
+        )
+        n_bad = int(bad_epitope_seq.sum())
+        if n_bad > 0:
+            logger.info("Dropping %d bad sequences", n_bad)
+        mask &= ~bad_epitope_seq
+    return mask
+
+
+def _human_host_mask(df: pd.DataFrame) -> pd.Series:
+    organism = _require_column(df, get_host_name, "host organism")
+    return (
+        organism.astype("string")
+        .str.startswith("Homo sapiens", na=False)
+        .astype(bool)
+    )
+
+
+def _mhc_class_mask(df: pd.DataFrame, normalized_class: str) -> pd.Series:
+    mhc_class_series = _require_column(df, get_mhc_class, "MHC class")
+    return (
+        (mhc_class_series.astype("string").str.strip() == normalized_class)
+        .fillna(False)
+        .astype(bool)
+    )
+
+
+def _mhc_allele_mask(
+        df: pd.DataFrame,
+        hla: str | None,
+        exclude_hla: str | None) -> pd.Series:
+    mhc_alleles = _require_column(df, get_mhc_allele, "MHC allele")
+    mhc_allele_strings = mhc_alleles.astype("string")
+    mask = pd.Series(True, index=df.index, dtype=bool)
+    if hla:
+        mask &= mhc_allele_strings.str.contains(hla, na=False).astype(bool)
+    if exclude_hla:
+        mask &= ~mhc_allele_strings.str.contains(exclude_hla, na=False).astype(bool)
+    return mask
+
+
+def _assay_method_mask(df: pd.DataFrame, assay_method: str) -> pd.Series:
+    assay_method_series = _require_column(df, get_assay_method, "assay method")
+    return (
+        assay_method_series.astype("string")
+        .str.contains(assay_method, na=False)
+        .astype(bool)
+    )
+
+
 def filter_assay_table(
         df: pd.DataFrame,
         mhc_class: int | str | None = None,
@@ -189,97 +283,22 @@ def filter_assay_table(
     normalized_class = (
         normalize_mhc_class(mhc_class) if mhc_class is not None else None
     )
+    _validate_peptide_length(peptide_length)
 
-    if peptide_length is not None:
-        if (
-            isinstance(peptide_length, bool)
-            or not isinstance(peptide_length, int)
-            or peptide_length <= 0
-        ):
-            raise ValueError(
-                f"peptide_length must be a positive integer, got {peptide_length!r}"
-            )
-
-    epitopes = get_epitope_name(df)
-    if epitopes is None:
-        raise ValueError(
-            "Could not find epitope name column in IEDB assay data. "
-            f"Available columns: {list(df.columns)}"
-        )
-
-    n = len(df)
+    epitopes = _require_column(df, get_epitope_name, "epitope name")
     normalized_epitopes = epitopes.astype("string").str.upper()
 
-    null_epitope_seq = epitopes.isnull()
-    n_null = int(null_epitope_seq.sum())
-    if n_null > 0:
-        logging.info("Dropping %d null sequences", n_null)
-
-    mask = (~null_epitope_seq).astype(bool)
-
-    if only_standard_amino_acids:
-        bad_epitope_seq = (
-            normalized_epitopes.str.contains(bad_amino_acids, na=False).astype(bool)
-        )
-        n_bad = int(bad_epitope_seq.sum())
-        if n_bad > 0:
-            logging.info("Dropping %d bad sequences", n_bad)
-        mask &= ~bad_epitope_seq
-
+    mask = _epitope_validity_mask(
+        epitopes, normalized_epitopes, only_standard_amino_acids
+    )
     if human_only:
-        organism = get_host_name(df)
-        if organism is None:
-            raise ValueError(
-                "Could not find host organism column in IEDB assay data. "
-                f"Available columns: {list(df.columns)}"
-            )
-        mask &= (
-            organism.astype("string")
-            .str.startswith("Homo sapiens", na=False)
-            .astype(bool)
-        )
-
+        mask &= _human_host_mask(df)
     if normalized_class is not None:
-        mhc_class_series = get_mhc_class(df)
-        if mhc_class_series is None:
-            raise ValueError(
-                "Could not find MHC class column in IEDB assay data. "
-                f"Available columns: {list(df.columns)}"
-            )
-        mask &= (
-            (mhc_class_series.astype("string").str.strip() == normalized_class)
-            .fillna(False)
-            .astype(bool)
-        )
-
+        mask &= _mhc_class_mask(df, normalized_class)
     if hla or exclude_hla:
-        mhc_alleles = get_mhc_allele(df)
-        if mhc_alleles is None:
-            raise ValueError(
-                "Could not find MHC allele column in IEDB assay data. "
-                f"Available columns: {list(df.columns)}"
-            )
-        mhc_allele_strings = mhc_alleles.astype("string")
-        if hla:
-            mask &= mhc_allele_strings.str.contains(hla, na=False).astype(bool)
-        if exclude_hla:
-            mask &= ~(
-                mhc_allele_strings.str.contains(exclude_hla, na=False).astype(bool)
-            )
-
+        mask &= _mhc_allele_mask(df, hla, exclude_hla)
     if assay_method:
-        assay_method_series = get_assay_method(df)
-        if assay_method_series is None:
-            raise ValueError(
-                "Could not find assay method column in IEDB assay data. "
-                f"Available columns: {list(df.columns)}"
-            )
-        mask &= (
-            assay_method_series.astype("string")
-            .str.contains(assay_method, na=False)
-            .astype(bool)
-        )
-
+        mask &= _assay_method_mask(df, assay_method)
     if peptide_length is not None:
         mask &= (
             (normalized_epitopes.str.len() == peptide_length)
@@ -291,5 +310,5 @@ def filter_assay_table(
     if len(result) > 0:
         result[epitopes.name] = result[epitopes.name].str.upper()
 
-    logging.info("Returning %d / %d entries after filtering", len(result), n)
+    logger.info("Returning %d / %d entries after filtering", len(result), len(df))
     return result

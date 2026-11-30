@@ -1,3 +1,5 @@
+"""Immunological peptide datasets, amino acid properties, and n-gram vectorization."""
+
 from .amino_acid_alphabet import (
     AminoAcid,
     canonical_amino_acids,
@@ -11,9 +13,8 @@ from .peptide_vectorizer import PeptideVectorizer
 from .version import __version__
 from . import iedb
 
-
-
 __all__ = [
+    "__version__",
     "iedb",
     "AminoAcid",
     "canonical_amino_acids",

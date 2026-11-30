@@ -152,3 +152,9 @@ def test_legacy_reduced_vectorizer_preserves_lowercase_feature_columns():
     np.testing.assert_array_equal(legacy.transform(sequences), expected)
     assert legacy.count_vectorizer.preprocessor is original_preprocessor
     assert legacy.count_vectorizer.vocabulary_ == vocabulary
+
+
+def test_transform_before_fit_raises_value_error():
+    vectorizer = PeptideVectorizer()
+    with pytest.raises(ValueError, match="fit"):
+        vectorizer.transform(["SIINFEKL"])

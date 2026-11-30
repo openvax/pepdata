@@ -1,5 +1,3 @@
-from __future__ import annotations
-
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -11,6 +9,8 @@ from __future__ import annotations
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+
+"""Download, cache, and load IEDB T-cell response assay tables."""
 
 import pandas as pd
 
@@ -29,6 +29,7 @@ TCELL_COMPACT_DECOMPRESS = True
 
 
 def download(force: bool = False) -> str:
+    """Download the IEDB T-cell CSV export into the local cache and return its path."""
     return download_export(
         filename=TCELL_COMPACT_FILENAME,
         url=TCELL_COMPACT_URL,
@@ -39,6 +40,7 @@ def download(force: bool = False) -> str:
 
 
 def local_path(auto_download: bool = True) -> str:
+    """Return the local path to the cached IEDB T-cell CSV, downloading if needed."""
     return local_export_path(
         filename=TCELL_COMPACT_FILENAME,
         url=TCELL_COMPACT_URL,

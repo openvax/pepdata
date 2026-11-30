@@ -264,3 +264,24 @@ def test_tcell_missing_file_error_names_the_download_function(monkeypatch, tmp_p
     )
     with pytest.raises(ValueError, match=r"pepdata\.iedb\.tcell\.download\(\)"):
         original_tcell_local_path(auto_download=False)
+
+
+def test_columns_find_rejects_flat_columns():
+    flat_df = pd.DataFrame({"Epitope": ["ACDEFGHIK"]})
+    with pytest.raises(ValueError, match="2-tuple"):
+        columns.get_epitope_name(flat_df)
+
+
+def test_columns_helpers_use_immutable_default_candidates():
+    import inspect
+
+    helpers = [
+        getattr(columns, name)
+        for name in dir(columns)
+        if name.startswith("get_") and callable(getattr(columns, name))
+    ]
+    assert len(helpers) == 17
+    for helper in helpers:
+        sig = inspect.signature(helper)
+        for param_name in ("group_candidates", "column_candidates"):
+            assert isinstance(sig.parameters[param_name].default, tuple)

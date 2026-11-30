@@ -10,6 +10,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+"""Filesystem paths to data matrices bundled with ``pepdata``."""
 
 from os.path import dirname, realpath, join
 

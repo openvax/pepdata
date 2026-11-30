@@ -12,6 +12,8 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+"""PMBEC (Peptide-MHC Binding Energy Covariance) amino acid similarity matrix."""
+
 import warnings
 from os.path import join
 

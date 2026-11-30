@@ -10,6 +10,8 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+"""Download and parse the IEDB MHC allele name catalogue XML."""
+
 from collections import namedtuple
 import xml.etree.ElementTree
 

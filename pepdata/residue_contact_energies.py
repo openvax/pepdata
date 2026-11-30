@@ -10,6 +10,8 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+"""Secondary-structure residue contact energy tables (helix, strand, and coil pairs)."""
+
 import warnings
 from os.path import join
 
@@ -57,6 +59,7 @@ def parse_interaction_table(table, amino_acid_order=CONTACT_TABLE_AMINO_ACID_ORD
 
 
 def transpose_interaction_dict(d):
+    """Return a copy of a nested ``d[x][y]`` residue table with rows and columns swapped."""
     transposed = {}
     for x in canonical_amino_acid_letters:
         transposed[x] = {}

@@ -12,6 +12,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+"""Turn peptide sequences into character n-gram count or frequency feature matrices."""
 
 from copy import copy
 
@@ -19,7 +20,24 @@ import numpy as np
 from sklearn.feature_extraction.text import CountVectorizer
 from sklearn.preprocessing import normalize
 
+
 def make_count_vectorizer(reduced_alphabet, max_ngram):
+    """
+    Construct a character-level ``CountVectorizer`` for peptide sequences.
+
+    Parameters
+    ----------
+    reduced_alphabet : dict of str to str or None
+        Optional mapping from canonical one-letter amino acid codes to reduced
+        alphabet representative symbols.
+    max_ngram : int
+        Maximum character n-gram length (``ngram_range=(1, max_ngram)``).
+
+    Returns
+    -------
+    sklearn.feature_extraction.text.CountVectorizer
+        Configured character n-gram vectorizer.
+    """
     if reduced_alphabet is None:
         preprocessor = None
     else:
@@ -32,9 +50,23 @@ def make_count_vectorizer(reduced_alphabet, max_ngram):
         dtype=np.float64,
         preprocessor=preprocessor)
 
-class PeptideVectorizer(object):
+
+class PeptideVectorizer:
     """
-    Make n-gram frequency vectors from peptide sequences
+    Make n-gram frequency vectors from peptide sequences.
+
+    Parameters
+    ----------
+    max_ngram : int, default 1
+        Maximum character n-gram length to extract.
+    normalize_row : bool, default True
+        When True, L1-normalize each output row so entries sum to 1.
+    reduced_alphabet : dict of str to str, optional
+        Optional reduced amino acid mapping applied before counting n-grams.
+    training_already_reduced : bool, default False
+        Set to True if sequences passed to :meth:`fit` / :meth:`fit_transform`
+        are already mapped into ``reduced_alphabet`` while sequences passed to
+        :meth:`transform` remain unreduced.
     """
     def __init__(
             self,
@@ -85,6 +117,14 @@ class PeptideVectorizer(object):
         return X
 
     def fit(self, amino_acid_strings):
+        """
+        Learn the n-gram vocabulary from ``amino_acid_strings``.
+
+        Parameters
+        ----------
+        amino_acid_strings : list of str
+            Peptide or protein sequences used to build the n-gram vocabulary.
+        """
         self.fit_transform(amino_acid_strings)
 
     def transform(self, amino_acid_strings):
@@ -105,8 +145,14 @@ class PeptideVectorizer(object):
         numpy.ndarray
             Array of shape (len(amino_acid_strings), size of the fitted
             vocabulary), normalized per row as in fit_transform.
+
+        Raises
+        ------
+        ValueError
+            If :meth:`fit` or :meth:`fit_transform` has not been called yet.
         """
-        assert self.count_vectorizer, "Must call 'fit' before 'transform'"
+        if not self.count_vectorizer:
+            raise ValueError("Must call 'fit' before 'transform'")
         vectorizer = self.count_vectorizer
         if self.training_already_reduced:
             if self.reduced_alphabet is not None:

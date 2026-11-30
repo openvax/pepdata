@@ -13,17 +13,36 @@
 # limitations under the License.
 
 """
-Amino acid groupings from
-'Reduced amino acid alphabets improve the sensitivity...' by
-Peterson, Kondev, et al.
-http://www.rpgroup.caltech.edu/publications/Peterson2008.pdf
+Reduced amino acid alphabet mappings.
+
+Includes groupings from Peterson, Kondev, et al. ("Reduced amino acid alphabets
+improve the sensitivity...",
+http://www.rpgroup.caltech.edu/publications/Peterson2008.pdf) and Murphy /
+VISCOSE reduced alphabets.
 """
+
+
 def dict_from_list(groups):
+    """
+    Build a reduced-alphabet dictionary mapping each residue to its group's first letter.
+
+    Parameters
+    ----------
+    groups : sequence of str
+        Each string lists the one-letter amino acid codes belonging to one
+        equivalence class; the first character is used as the representative.
+
+    Returns
+    -------
+    dict of str to str
+        Mapping from each residue letter to its representative letter.
+    """
     aa_to_group = {}
-    for i, group in enumerate(groups):
+    for group in groups:
         for c in group:
             aa_to_group[c] = group[0]
     return aa_to_group
+
 
 gbmr4 = dict_from_list(["ADKERNTSQ", "YFLIVMCWH", "G", "P"])
 
@@ -36,10 +55,8 @@ hsdm17 = dict_from_list([
     "F", "LIV", "M", "C", "W", "H", "G", "P"
 ])
 
-"""
-Other alphabets from
-http://bio.math-inf.uni-greifswald.de/viscose/html/alphabets.html
-"""
+# Other alphabets from
+# http://bio.math-inf.uni-greifswald.de/viscose/html/alphabets.html
 
 # hydrophilic vs. hydrophobic
 hp2 = dict_from_list(["AGTSNQDEHRKP", "CMFILVWY"])

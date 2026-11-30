@@ -12,13 +12,18 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+"""Helpers for mapping peptide sequences to numeric amino acid property arrays."""
 
 import numpy as np
 
+
 def transform_peptide(peptide, property_dict):
+    """Map a single peptide string to a 1D NumPy array using ``property_dict``."""
     return np.array([property_dict[amino_acid] for amino_acid in peptide])
 
+
 def transform_peptides(peptides, property_dict):
+    """Map an iterable of equal-length peptide strings to a 2D NumPy array."""
     return np.array([
         [property_dict[aa] for aa in peptide]
         for peptide in peptides])

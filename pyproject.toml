@@ -22,17 +22,29 @@ classifiers = [
     "Topic :: Scientific/Engineering :: Bio-Informatics",
 ]
 readme = "README.md"
-dynamic = ["version", "dependencies"]
+dynamic = ["version"]
+dependencies = [
+    "numpy>=2.0.0,<3.0.0",
+    "pandas>=3,<4",
+    "scikit-learn>=0.14.1",
+    "datacache>=1.38.0,<2.0.0",
+]
+
+[project.optional-dependencies]
+test = [
+    "pytest",
+    "pytest-cov",
+]
 
 [tool.setuptools.dynamic]
 version = {attr = "pepdata.version.__version__"}
-dependencies = {file = ["requirements.txt"]}
 
 [tool.setuptools.packages.find]
 include = ["pepdata", "pepdata.*"]
 
 [project.urls]
 "Homepage" = "https://github.com/openvax/pepdata"
+"Documentation" = "https://openvax.github.io/pepdata/"
 "Bug Tracker" = "https://github.com/openvax/pepdata/issues"
 
 [tool.ruff]
