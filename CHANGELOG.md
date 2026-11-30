@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.5.1
+
+- Clean up IEDB assay helpers, package metadata, legacy Python 2 constructs, and
+  core API/documentation formatting (converting remaining Sphinx RST roles and
+  literal blocks to Markdown for MkDocs).
+- Raise `KeyError` (instead of `AssertionError`) for unknown residue letters in
+  `pepdata.amino_acid_alphabet.letter_to_index` and
+  `peptide_to_short_amino_acid_names`.
+- Fix inverted solvent-accessibility comment in
+  `pepdata.amino_acid_properties`.
+
 ## 1.5.0
 
 - Add `murphy8` and `murphy15` reduced amino acid alphabets and the `ALPHABETS`

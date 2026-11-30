@@ -27,19 +27,23 @@ def find(
     """
     Find a two-level column matching any combination of group and column candidates.
 
-    Motivation: the format for IEDB MHC ligand CSV exports used to have::
+    Motivation: the format for IEDB MHC ligand CSV exports used to have:
 
-        epitope_key = ("Epitope", "Description")
-        mhc_allele_key = ("MHC", "Allele Name")
-        mhc_class_key = ("MHC", "MHC allele class")
-        mhc_assay_key = ("Assay", "Method/Technique")
+    ```python
+    epitope_key = ("Epitope", "Description")
+    mhc_allele_key = ("MHC", "Allele Name")
+    mhc_class_key = ("MHC", "MHC allele class")
+    mhc_assay_key = ("Assay", "Method/Technique")
+    ```
 
-    Current exports use::
+    Current exports use:
 
-        epitope_key = ("Epitope", "Name")
-        mhc_allele_key = ("MHC Restriction", "Name")
-        mhc_class_key = ("MHC Restriction", "Class")
-        mhc_assay_key = ("Assay", "Method")
+    ```python
+    epitope_key = ("Epitope", "Name")
+    mhc_allele_key = ("MHC Restriction", "Name")
+    mhc_class_key = ("MHC Restriction", "Class")
+    mhc_assay_key = ("Assay", "Method")
+    ```
 
     Parameters
     ----------
@@ -64,7 +68,7 @@ def find(
     lowered_columns = [s.lower() for s in column_candidates]
 
     for pair in df.columns:
-        if type(pair) is not tuple or len(pair) != 2:
+        if not isinstance(pair, tuple) or len(pair) != 2:
             raise ValueError(
                 f"Expected 2-tuple MultiIndex columns in IEDB table, got {pair!r}"
             )

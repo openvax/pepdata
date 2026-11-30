@@ -64,9 +64,9 @@ class PeptideVectorizer:
     reduced_alphabet : dict of str to str, optional
         Optional reduced amino acid mapping applied before counting n-grams.
     training_already_reduced : bool, default False
-        Set to True if sequences passed to :meth:`fit` / :meth:`fit_transform`
-        are already mapped into ``reduced_alphabet`` while sequences passed to
-        :meth:`transform` remain unreduced.
+        Set to True if sequences passed to `fit` / `fit_transform`
+        are already mapped into `reduced_alphabet` while sequences passed to
+        `transform` remain unreduced.
     """
     def __init__(
             self,
@@ -149,7 +149,7 @@ class PeptideVectorizer:
         Raises
         ------
         ValueError
-            If :meth:`fit` or :meth:`fit_transform` has not been called yet.
+            If `fit` or `fit_transform` has not been called yet.
         """
         if not self.count_vectorizer:
             raise ValueError("Must call 'fit' before 'transform'")

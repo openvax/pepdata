@@ -242,7 +242,7 @@ def filter_assay_table(
     """
     Filter an IEDB assay DataFrame (MHC-binding or T-cell) using consistent semantics.
 
-    Columns are resolved via :mod:`pepdata.iedb.columns` so both legacy and
+    Columns are resolved via `pepdata.iedb.columns` so both legacy and
     current IEDB two-level column headers are supported.
 
     Parameters

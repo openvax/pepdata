@@ -12,6 +12,8 @@
 
 """Download, cache, and load IEDB T-cell response assay tables."""
 
+from __future__ import annotations
+
 import pandas as pd
 
 from .common import (

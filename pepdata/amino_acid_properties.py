@@ -27,7 +27,7 @@ CRASP_PROPERTIES_PATH = join(MATRIX_DIR, "amino_acid_properties.txt")
 
 def aa_dict_to_positional_list(aa_property_dict):
     """
-    Order a 20-residue property dictionary into a list matching ``canonical_amino_acids``.
+    Order a 20-residue property dictionary into a list matching `canonical_amino_acids`.
 
     Parameters
     ----------
@@ -37,7 +37,7 @@ def aa_dict_to_positional_list(aa_property_dict):
     Returns
     -------
     list of float
-        Length-20 list indexed by :func:`pepdata.amino_acid_alphabet.letter_to_index`.
+        Length-20 list indexed by `pepdata.amino_acid_alphabet.letter_to_index`.
     """
     value_list = [None] * 20
     for letter, value in aa_property_dict.items():
@@ -179,7 +179,7 @@ mass = crasp_properties["33. Average isotopic mass (Biemann, 1990)"]
 # "Solvent accessibility of AA in known protein structures"
 # http://prowl.rockefeller.edu/aainfo/access.htm
 #
-# Figure 1 (buried / intermediate / exposed fractions):
+# Figure 1 (exposed / buried / intermediate fractions):
 # S 0.70 0.20 0.10 | T 0.71 0.16 0.13 | A 0.48 0.35 0.17 | G 0.51 0.36 0.13
 # P 0.78 0.13 0.09 | C 0.32 0.54 0.14 | D 0.81 0.09 0.10 | E 0.93 0.04 0.03
 # Q 0.81 0.10 0.09 | N 0.82 0.10 0.08 | L 0.41 0.49 0.10 | I 0.39 0.47 0.14

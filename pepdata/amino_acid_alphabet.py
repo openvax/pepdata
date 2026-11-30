@@ -135,8 +135,9 @@ def index_to_letter(idx):
 
 
 def letter_to_index(x):
-    """Convert from an amino acid's one-letter code to its position index."""
-    assert x in amino_acid_letter_indices, "Unknown amino acid: %s" % x
+    """Convert an amino acid one-letter code to its index; unknown letters raise KeyError."""
+    if x not in amino_acid_letter_indices:
+        raise KeyError(f"Unknown amino acid: {x}")
     return amino_acid_letter_indices[x]
 
 

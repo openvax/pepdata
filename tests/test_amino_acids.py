@@ -40,6 +40,11 @@ def test_alphabet_helpers_return_letters_and_names():
         assert index_to_letter(letter_to_index(letter)) == letter
     assert peptide_to_short_amino_acid_names("ACX") == ["Ala", "Cys", "Xaa"]
     assert peptide_to_short_amino_acid_names("") == []
+    import pytest
+    with pytest.raises(KeyError):
+        letter_to_index("?")
+    with pytest.raises(KeyError):
+        peptide_to_short_amino_acid_names("A?")
 
 
 def test_pair_positions_use_two_letter_keys_in_existing_order():
