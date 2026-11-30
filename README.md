@@ -1,4 +1,5 @@
 [![Tests](https://github.com/openvax/pepdata/actions/workflows/tests.yml/badge.svg?branch=master)](https://github.com/openvax/pepdata/actions/workflows/tests.yml)
+[![Coverage Status](https://coveralls.io/repos/github/openvax/pepdata/badge.svg?branch=master&service=github)](https://coveralls.io/github/openvax/pepdata?branch=master)
 [![Documentation](https://github.com/openvax/pepdata/actions/workflows/documentation.yml/badge.svg?branch=master)](https://openvax.github.io/pepdata/)
 [![PyPI](https://img.shields.io/pypi/v/pepdata.svg)](https://pypi.org/project/pepdata/)
 
