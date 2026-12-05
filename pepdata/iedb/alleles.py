@@ -66,6 +66,8 @@ def load_alleles():
 
         synonyms = set()
         for synonym_element in allele.iterfind("Synonyms"):
+            if synonym_element.text is None:
+                continue
             for synonym in synonym_element.text.split(","):
                 synonyms.add(synonym.strip())
         mhc_class = mhc_class_element.text

@@ -35,6 +35,11 @@ test = [
     "pytest",
     "pytest-cov",
 ]
+lint = [
+    "ruff",
+    "ty>=1.1,<2",
+    "pandas-stubs>=3,<4",
+]
 
 [tool.setuptools.dynamic]
 version = {attr = "pepdata.version.__version__"}
@@ -57,3 +62,13 @@ ignore = ["E501", "E741"]
 [tool.ruff.lint.per-file-ignores]
 "__init__.py" = ["F401"]
 "test*/*" = ["F401"]
+
+[tool.ty.environment]
+python-version = "3.11"
+
+[tool.ty.src]
+include = ["pepdata"]
+
+[tool.ty.rules]
+unused-ignore-comment = "error"
+unused-type-ignore-comment = "error"

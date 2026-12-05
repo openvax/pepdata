@@ -67,19 +67,21 @@ def find(
     lowered_groups = [s.lower() for s in group_candidates]
     lowered_columns = [s.lower() for s in column_candidates]
 
+    column_pairs: list[tuple[str, str]] = []
     for pair in df.columns:
         if not isinstance(pair, tuple) or len(pair) != 2:
             raise ValueError(
                 f"Expected 2-tuple MultiIndex columns in IEDB table, got {pair!r}"
             )
+        group, col = pair
+        column_pairs.append((group, col))
 
     possible_matches: list[tuple[str, str]] = []
     for a in lowered_groups:
         for b in lowered_columns:
-            for pair in df.columns:
-                group, col = pair
+            for group, col in column_pairs:
                 if a in group.lower() and b in col.lower():
-                    possible_matches.append(pair)
+                    possible_matches.append((group, col))
 
     if not possible_matches:
         return None
