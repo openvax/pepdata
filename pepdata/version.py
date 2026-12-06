@@ -1,6 +1,6 @@
 """Package version metadata for ``pepdata``."""
 
-__version__ = "1.5.1"
+__version__ = "1.5.2"
 
 
 def print_version():
