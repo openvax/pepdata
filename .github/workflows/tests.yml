@@ -28,4 +28,17 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
       - run: pip install -e ".[test]"
-      - run: ./test.sh
+      - name: Run tests
+        run: |
+          if [ "${{ matrix.python-version }}" = "3.12" ]; then
+            ./test.sh --cov-report=xml
+          else
+            ./test.sh
+          fi
+      - name: Upload coverage to Coveralls
+        if: matrix.python-version == '3.12'
+        continue-on-error: true
+        uses: coverallsapp/github-action@v2
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          file: coverage.xml
